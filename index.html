@@ -211,6 +211,15 @@
     letter-spacing: 0.08em;
     text-align: center;
   }
+  .hero-line {
+    margin-top: 16px;
+    max-width: 300px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--text-body);
+    font-weight: 300;
+    text-align: center;
+  }
 
   /* ═══════════════════════════════════════════════════════════
      5. NAVEGACIÓN EN PÍLDORA
@@ -383,6 +392,7 @@
 
     <div class="brand-title">Abraham Buenrostro</div>
     <div class="tagline" data-en="data engineering · Mexico City">ingeniería de datos · CDMX</div>
+    <p class="hero-line" data-en="I build cloud data platforms and models that make it to production.">Construyo plataformas de datos en la nube y modelos que llegan a producción.</p>
   </div>
 
   <!-- ── Navegación ──
@@ -432,20 +442,26 @@
   <div class="panel" id="panel-proyectos">
     <a href="#" class="link-item coming">
       <div class="dot muted"></div>
+      <span class="label" data-en="Semantic segmentation in video">Segmentación semántica en video</span>
+      <span class="hint" data-en="4th place · 77.09 mIoU · ONNX on CPU">4.º lugar · 77.09 mIoU · ONNX en CPU</span>
+      <span class="arrow">→</span>
+    </a>
+    <a href="#" class="link-item coming">
+      <div class="dot muted"></div>
       <span class="label" data-en="CDP (identity resolution)">CDP (resolución de identidad)</span>
-      <span class="hint" data-en="unified customer, Redshift">cliente unificado, Redshift</span>
+      <span class="hint" data-en="graph-based identity resolution · Redshift">resolución de identidad por grafo · Redshift</span>
       <span class="arrow">→</span>
     </a>
     <a href="#" class="link-item coming">
       <div class="dot muted"></div>
       <span class="label" data-en="Fraud detection &amp; reporting">Antifraude y reportería</span>
-      <span class="hint" data-en="detection + reporting, AWS">detección + reportería, AWS</span>
+      <span class="hint" data-en="6 business lines · Glue + Redshift">6 líneas de negocio · Glue + Redshift</span>
       <span class="arrow">→</span>
     </a>
     <a href="#" class="link-item coming">
       <div class="dot muted"></div>
       <span class="label">RutaAccesible</span>
-      <span class="hint" data-en="accessible transit planner, CDMX">transporte accesible, CDMX</span>
+      <span class="hint" data-en="MVP on Google Cloud · FastAPI + React">MVP en Google Cloud · FastAPI + React</span>
       <span class="arrow">→</span>
     </a>
     <a href="#" class="link-item coming">
@@ -468,14 +484,8 @@
     </a>
     <a href="#" class="link-item coming">
       <div class="dot muted"></div>
-      <span class="label" data-en="Artificial Intelligence">Inteligencia Artificial</span>
-      <span class="hint" data-en="DL · Gen AI · RAG · Agents — coming soon">DL · Gen IA · RAG · Agentes — próximamente</span>
-      <span class="arrow">→</span>
-    </a>
-    <a href="#" class="link-item coming">
-      <div class="dot muted"></div>
       <span class="label">Oracle → Parquet</span>
-      <span class="hint" data-en="bulk extraction with retries">extracción masiva con reintentos</span>
+      <span class="hint" data-en="multi-connection extraction with resume">extracción multi-conexión con reanudación</span>
       <span class="arrow">→</span>
     </a>
     <a href="#" class="link-item coming">
