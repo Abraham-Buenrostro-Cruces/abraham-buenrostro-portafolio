@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abraham Buenrostro — Ingeniería de Datos</title>
+
+<!-- ── Favicon ──────────────────────────────────────────────
+     Un SVG basta para navegadores modernos. Si más adelante
+     quieres los .png/.ico, se agregan aquí con más <link>.     -->
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+<!-- ── Open Graph (vista previa al compartir el link) ────────
+     TODO: cambia la URL cuando publiques el sitio.            -->
+<meta property="og:title" content="Abraham Buenrostro — Ingeniería de Datos">
+<meta property="og:description" content="Portafolio de Abraham Buenrostro Cruces. Pipelines de datos en AWS, analítica y proyectos.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Abraham Buenrostro">
+<meta name="description" content="Portafolio de Abraham Buenrostro Cruces — ingeniería de datos, AWS, Python y SQL.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
+
+<style>
+  /* ═══════════════════════════════════════════════════════════
+     1. TOKENS — todo el color vive aquí.
+     Cambia un valor y cambia el sitio entero. Esa es la gracia
+     de las variables CSS (custom properties).
+     ═══════════════════════════════════════════════════════════ */
+  :root {
+    /* Neutros */
+    --black:        #000000;
+    --bg-deep:      #06070A;
+    --surface:      #0B0D12;
+    --text-body:    #C9CFD8;
+    --text-bright:  #EEF2F7;
+    --text-dim:     #6F7884;
+
+    /* Escala "flux" — azul acero, la marca */
+    --flux-900: #12243A;
+    --flux-700: #1F4570;
+    --flux-600: #2C5F96;
+    --flux-500: #3E7FBF;
+    --flux-400: #5AA9E6;   /* ★ color de marca */
+    --flux-300: #86C3EE;
+    --flux-200: #B4DBF5;
+
+    /* Acento cálido, usado con cuentagotas */
+    --ember: #E8B45C;
+
+    /* Asignaciones semánticas: el resto del CSS usa ESTAS,
+       no los colores crudos. Así un retema es trivial. */
+    --line-outer:  var(--flux-700);
+    --line-mid:    var(--flux-600);
+    --line-inner:  var(--flux-500);
+    --line-core:   var(--flux-400);
+    --border-subtle: rgba(90, 169, 230, 0.15);
+
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     2. BASE
+     ═══════════════════════════════════════════════════════════ */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg-deep);
+    color: var(--text-body);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    -webkit-font-smoothing: antialiased;
+    padding: 2rem 1rem;
+    overflow-x: hidden;
+  }
+
+  .main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     3. SELECTOR DE IDIOMA
+     Fijo en la esquina: siempre disponible, nunca estorba.
+     ═══════════════════════════════════════════════════════════ */
+  .lang-switch {
+    position: fixed;
+    top: 1.25rem;
+    right: 1.25rem;
+    display: flex;
+    background: var(--surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 100px;
+    overflow: hidden;
+    z-index: 10;
+  }
+  .lang-switch button {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.7rem;
+    font-family: inherit;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .lang-switch button:hover { color: var(--text-body); }
+  .lang-switch button.active {
+    color: var(--flux-400);
+    background: rgba(90, 169, 230, 0.12);
+    border-radius: 100px;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     4. LOGO — un grafo de datos dibujado en SVG inline.
+     Inline = el SVG es parte del DOM, así que el CSS de arriba
+     puede pintarlo y animarlo. Una <img src="logo.svg"> no.
+     ═══════════════════════════════════════════════════════════ */
+  .canvas {
+    width: 100%;
+    max-width: 320px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .canvas svg { width: 100%; height: auto; overflow: visible; }
+
+  .geometry {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ring-outer { stroke: var(--line-outer); stroke-width: 1;   opacity: 0.55; }
+  .ring-mid   { stroke: var(--line-mid);   stroke-width: 1;   opacity: 0.45; }
+  .lattice    { stroke: var(--line-inner); stroke-width: 1.2; opacity: 0.7;  }
+  .flow       { stroke: var(--line-core);  stroke-width: 1.5; opacity: 0.9;  }
+  .node       { fill: var(--flux-400); }
+  .node-outer { fill: var(--flux-600); }
+
+  /* — Animaciones —
+     Tres ideas distintas, a propósito, para que veas el abanico:
+     rotate  → transform
+     pulse   → scale + opacity
+     flow    → stroke-dashoffset (el truco clásico de "línea viva") */
+  .rotate-slow {
+    animation: rotate 48s linear infinite;
+    transform-origin: 240px 240px;
+  }
+  .rotate-back {
+    animation: rotate 72s linear infinite reverse;
+    transform-origin: 240px 240px;
+  }
+  .pulse-core {
+    animation: pulse 6s ease-in-out infinite;
+    transform-origin: 240px 240px;
+  }
+  .flow {
+    stroke-dasharray: 8 12;      /* 8px de raya, 12px de hueco */
+    animation: flow 2.4s linear infinite;
+  }
+  .flow.delay-1 { animation-delay: -0.8s; }
+  .flow.delay-2 { animation-delay: -1.6s; }
+
+  @keyframes rotate {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1);    opacity: 0.55; }
+    50%      { transform: scale(1.12); opacity: 1; }
+  }
+  @keyframes flow {
+    from { stroke-dashoffset: 40; }   /* el dash "viaja" por la línea */
+    to   { stroke-dashoffset: 0; }
+  }
+
+  /* Accesibilidad: hay gente que marea con el movimiento.
+     El sistema operativo lo avisa y nosotros obedecemos. */
+  @media (prefers-reduced-motion: reduce) {
+    .rotate-slow, .rotate-back, .pulse-core, .flow { animation: none; }
+  }
+
+  .brand-title {
+    margin-top: 26px;
+    font-size: 10px;
+    letter-spacing: 0.5em;
+    color: var(--flux-400);
+    text-transform: uppercase;
+    font-weight: 400;
+    opacity: 0.85;
+    text-align: center;
+  }
+  .tagline {
+    margin-top: 8px;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     5. NAVEGACIÓN EN PÍLDORA
+     ═══════════════════════════════════════════════════════════ */
+  .nav-pill {
+    display: flex;
+    background: var(--surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 100px;
+    overflow: hidden;
+    width: 100%;
+    max-width: 340px;
+  }
+  .nav-pill button {
+    flex: 1;
+    padding: 0.75rem 1.25rem;
+    font-size: 0.85rem;
+    font-family: inherit;
+    font-weight: 400;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 0.02em;
+  }
+  .nav-pill button:hover { color: var(--text-body); }
+  .nav-pill button.active {
+    color: var(--flux-400);
+    background: rgba(90, 169, 230, 0.1);
+    box-shadow: inset 0 0 0 1px rgba(90, 169, 230, 0.25);
+    border-radius: 100px;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     6. PANELES Y LINKS
+     Los paneles están SIEMPRE en el HTML; sólo se muestran u
+     ocultan. Es la forma más simple de "tabs" sin framework.
+     ═══════════════════════════════════════════════════════════ */
+  .panel {
+    display: none;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+    max-width: 340px;
+    animation: fade-in 0.4s ease;
+  }
+  .panel.active { display: flex; }
+
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .link-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1.1rem;
+    background: var(--surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    text-decoration: none;
+    color: var(--text-body);
+    transition: border-color 0.25s, transform 0.25s, background 0.25s;
+  }
+  .link-item:hover {
+    border-color: rgba(90, 169, 230, 0.4);
+    background: rgba(90, 169, 230, 0.04);
+    transform: translateX(3px);
+  }
+  .link-item.coming { opacity: 0.45; cursor: default; }
+  .link-item.coming:hover { transform: none; border-color: var(--border-subtle); background: var(--surface); }
+
+  .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .dot.flux  { background: var(--flux-400); box-shadow: 0 0 8px rgba(90,169,230,0.6); }
+  .dot.ember { background: var(--ember);    box-shadow: 0 0 8px rgba(232,180,92,0.5); }
+  .dot.muted { background: var(--text-dim); }
+
+  .label { font-size: 0.9rem; color: var(--text-bright); font-weight: 400; }
+  .hint  { font-size: 0.72rem; color: var(--text-dim); margin-left: auto; margin-right: 0.5rem; }
+  .arrow { font-size: 0.85rem; color: var(--text-dim); transition: color 0.25s; }
+  .link-item:hover .arrow { color: var(--flux-400); }
+
+  footer {
+    margin-top: 2.5rem;
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    opacity: 0.6;
+    letter-spacing: 0.05em;
+    text-align: center;
+  }
+
+  @media (max-width: 420px) {
+    .hint { display: none; }   /* en pantallas chicas, el hint estorba */
+    .lang-switch { top: 0.75rem; right: 0.75rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Selector de idioma ──────────────────────────────────── -->
+<div class="lang-switch" id="langSwitch" role="group" aria-label="Idioma / Language">
+  <button data-lang="es" aria-label="Español">ES</button>
+  <button data-lang="en" aria-label="English">EN</button>
+</div>
+
+<div class="main">
+
+  <!-- ── Logo: grafo de datos ─────────────────────────────────
+       Lienzo de 480×480, centro en (240,240). Todas las
+       coordenadas de abajo giran alrededor de ese centro.      -->
+  <div class="canvas">
+    <svg viewBox="0 0 480 480" role="img" aria-label="Logotipo: grafo de datos">
+
+      <!-- Anillo exterior punteado, girando lento -->
+      <g class="rotate-slow">
+        <circle class="geometry ring-outer" cx="240" cy="240" r="190" stroke-dasharray="3 14"/>
+        <circle class="geometry ring-outer" cx="240" cy="240" r="168" stroke-dasharray="1 20" opacity="0.3"/>
+      </g>
+
+      <!-- Anillo medio, girando al revés: crea sensación de profundidad -->
+      <g class="rotate-back">
+        <circle class="geometry ring-mid" cx="240" cy="240" r="140" stroke-dasharray="40 24"/>
+      </g>
+
+      <!-- Nodos fuente (las bases de datos de origen) -->
+      <circle class="node-outer" cx="335" cy="75.5"  r="5"/>
+      <circle class="node-outer" cx="335" cy="404.5" r="5"/>
+      <circle class="node-outer" cx="50"  cy="240"   r="5"/>
+
+      <!-- Líneas de flujo: el dash viaja de la fuente al centro -->
+      <line class="geometry flow"         x1="335" y1="75.5"  x2="240" y2="145"/>
+      <line class="geometry flow delay-1" x1="335" y1="404.5" x2="240" y2="335"/>
+      <line class="geometry flow delay-2" x1="50"  y1="240"   x2="157.7" y2="192.5"/>
+
+      <!-- Retícula hexagonal: la capa de transformación -->
+      <polygon class="geometry lattice"
+               points="240,145 322.3,192.5 322.3,287.5 240,335 157.7,287.5 157.7,192.5"/>
+
+      <!-- Radios del hexágono al centro -->
+      <g class="geometry lattice" opacity="0.4">
+        <line x1="240" y1="145"   x2="240" y2="240"/>
+        <line x1="322.3" y1="192.5" x2="240" y2="240"/>
+        <line x1="322.3" y1="287.5" x2="240" y2="240"/>
+        <line x1="240" y1="335"   x2="240" y2="240"/>
+        <line x1="157.7" y1="287.5" x2="240" y2="240"/>
+        <line x1="157.7" y1="192.5" x2="240" y2="240"/>
+      </g>
+
+      <!-- Vértices -->
+      <g class="node">
+        <circle cx="240"   cy="145"   r="4"/>
+        <circle cx="322.3" cy="192.5" r="4"/>
+        <circle cx="322.3" cy="287.5" r="4"/>
+        <circle cx="240"   cy="335"   r="4"/>
+        <circle cx="157.7" cy="287.5" r="4"/>
+        <circle cx="157.7" cy="192.5" r="4"/>
+      </g>
+
+      <!-- Núcleo pulsante: el dato ya modelado -->
+      <g class="pulse-core">
+        <circle class="geometry" cx="240" cy="240" r="34"
+                stroke="var(--flux-400)" stroke-width="1.5"/>
+        <circle class="geometry" cx="240" cy="240" r="20"
+                stroke="var(--flux-300)" stroke-width="1" opacity="0.6"/>
+        <circle cx="240" cy="240" r="7" fill="var(--flux-400)"/>
+      </g>
+    </svg>
+
+    <div class="brand-title">Abraham Buenrostro</div>
+    <div class="tagline" data-en="data engineering · Mexico City">ingeniería de datos · CDMX</div>
+  </div>
+
+  <!-- ── Navegación ──
+       Ojo: data-tab NO se traduce (es la llave interna).
+       Sólo se traduce el texto visible, vía data-en.           -->
+  <nav class="nav-pill" id="navPill">
+    <button data-tab="perfil"    data-en="Profile">Perfil</button>
+    <button data-tab="proyectos" data-en="Projects">Proyectos</button>
+  </nav>
+
+  <!-- ── Panel: Perfil ── -->
+  <div class="panel" id="panel-perfil">
+    <a href="cv.html" class="link-item">
+      <div class="dot flux"></div>
+      <span class="label" data-en="Résumé">CV</span>
+      <span class="hint">Abraham Buenrostro Cruces</span>
+      <span class="arrow">→</span>
+    </a>
+
+    <!-- rel="noopener" es higiene básica al abrir en pestaña nueva:
+         evita que la página destino pueda tocar la tuya vía window.opener -->
+    <a href="https://www.linkedin.com/in/abraham-buenrostro-cruces/"
+       class="link-item" target="_blank" rel="noopener">
+      <div class="dot flux"></div>
+      <span class="label">LinkedIn</span>
+      <span class="hint" data-en="professional profile">perfil profesional</span>
+      <span class="arrow">→</span>
+    </a>
+
+    <a href="https://github.com/Abraham-Buenrostro-Cruces"
+       class="link-item" target="_blank" rel="noopener">
+      <div class="dot flux"></div>
+      <span class="label">GitHub</span>
+      <span class="hint" data-en="repositories">repositorios</span>
+      <span class="arrow">→</span>
+    </a>
+
+    <a href="mailto:buencrus06@gmail.com" class="link-item">
+      <div class="dot ember"></div>
+      <span class="label" data-en="Contact">Contacto</span>
+      <span class="hint" data-en="email">correo</span>
+      <span class="arrow">→</span>
+    </a>
+  </div>
+
+  <!-- ── Panel: Proyectos ── -->
+  <div class="panel" id="panel-proyectos">
+    <a href="#" class="link-item coming">
+      <div class="dot muted"></div>
+      <span class="label">MoneRepo</span>
+      <span class="hint" data-en="fraud detection pipeline">pipeline antifraude</span>
+      <span class="arrow">→</span>
+    </a>
+    <a href="#" class="link-item coming">
+      <div class="dot muted"></div>
+      <span class="label" data-en="CDP in Redshift">CDP en Redshift</span>
+      <span class="hint" data-en="unified customer">cliente unificado</span>
+      <span class="arrow">→</span>
+    </a>
+    <a href="#" class="link-item coming">
+      <div class="dot muted"></div>
+      <span class="label">Oracle → Parquet</span>
+      <span class="hint" data-en="bulk extraction">extracción masiva</span>
+      <span class="arrow">→</span>
+    </a>
+    <a href="#" class="link-item coming">
+      <div class="dot muted"></div>
+      <span class="label" data-en="Data Science Diploma">Diplomado en Ciencia de Datos</span>
+      <span class="hint">FES Acatlán</span>
+      <span class="arrow">→</span>
+    </a>
+  </div>
+
+  <footer>© <span id="year"></span> Abraham Buenrostro Cruces</footer>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   JS vanilla. Sin librerías, sin build. Tres responsabilidades:
+   1) alternar los paneles
+   2) cambiar de idioma
+   3) escribir el año en el footer
+   ═══════════════════════════════════════════════════════════════ */
+(function () {
+
+  /* ── 1. Pestañas ──────────────────────────────────────────── */
+  const buttons = document.querySelectorAll('.nav-pill button');
+  const panels = {
+    perfil:    document.getElementById('panel-perfil'),
+    proyectos: document.getElementById('panel-proyectos')
+  };
+
+  let activeTab = null;
+
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;          // lee data-tab="..."
+
+      // Segundo clic en la misma pestaña => se cierra todo.
+      if (activeTab === tab) {
+        buttons.forEach(b => b.classList.remove('active'));
+        Object.values(panels).forEach(p => p.classList.remove('active'));
+        activeTab = null;
+        return;
+      }
+
+      activeTab = tab;
+      buttons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      Object.values(panels).forEach(p => p.classList.remove('active'));
+      panels[tab].classList.add('active');
+    });
+  });
+
+  /* ── 2. Idioma ────────────────────────────────────────────────
+     La idea, en una línea: el español vive en el HTML y el inglés
+     vive en un atributo data-en="...". Al cambiar de idioma
+     intercambiamos el innerHTML de cada elemento marcado.
+
+     La primera vez guardamos el español en data-es para poder
+     regresar. Así no hay que escribir el texto dos veces en el JS.
+     ─────────────────────────────────────────────────────────── */
+  const TITLES = {
+    es: 'Abraham Buenrostro — Ingeniería de Datos',
+    en: 'Abraham Buenrostro — Data Engineering'
+  };
+
+  const langButtons = document.querySelectorAll('.lang-switch button');
+
+  function applyLang(lang) {
+    document.documentElement.lang = lang;   // importante para lectores de pantalla
+    document.title = TITLES[lang];
+
+    document.querySelectorAll('[data-en]').forEach(el => {
+      if (el.dataset.es === undefined) el.dataset.es = el.innerHTML;  // respaldo único
+      el.innerHTML = (lang === 'en') ? el.dataset.en : el.dataset.es;
+    });
+
+    langButtons.forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+
+    // localStorage puede fallar (modo incógnito, permisos). No es crítico.
+    try { localStorage.setItem('lang', lang); } catch (e) {}
+  }
+
+  langButtons.forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+
+  // Idioma inicial: el guardado > el del navegador > español.
+  let initial = 'es';
+  try { initial = localStorage.getItem('lang') || initial; } catch (e) {}
+  if (!localStorageHas() && navigator.language && navigator.language.startsWith('en')) initial = 'en';
+  function localStorageHas() {
+    try { return localStorage.getItem('lang') !== null; } catch (e) { return false; }
+  }
+  applyLang(initial);
+
+  /* ── 3. Año del footer ────────────────────────────────────── */
+  document.getElementById('year').textContent = new Date().getFullYear();
+})();
+</script>
+
+</body>
+</html>

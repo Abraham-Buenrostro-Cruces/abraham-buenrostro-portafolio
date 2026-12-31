@@ -1,0 +1,8 @@
+# Builds / Wrangler
+.wrangler/
+
+# Editor / SO
+.DS_Store
+.vscode/
+.idea/
+Thumbs.db
