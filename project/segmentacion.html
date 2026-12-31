@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Segmentación semántica en video — Abraham Buenrostro</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<meta name="description" content="Segmentación semántica en video: auto-etiquetado con modelos fundacionales, 4.º lugar en leaderboard, 77.09 mIoU.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg-deep:      #06070A;
+    --surface:      #0E141B;
+    --text-body:    #AEB9C6;
+    --text-soft:    #97A3B1;
+    --text-bright:  #EEF2F7;
+    --text-dim:     #6F7884;
+    --flux-400:     #5AA9E6;
+    --flux-300:     #86C3EE;
+    --border-subtle:  rgba(90, 169, 230, 0.15);
+    --border-neutral: rgba(255, 255, 255, 0.08);
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg-deep);
+    color: var(--text-body);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sheet { max-width: 1080px; margin: 0 auto; padding: 1.75rem 1.5rem 5rem; }
+
+  .topbar { display: flex; justify-content: space-between; align-items: center; }
+  .back {
+    font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
+    text-decoration: none; color: var(--text-dim); transition: color 0.2s;
+  }
+  .back:hover { color: var(--flux-400); }
+
+  .lang-switch {
+    display: flex; background: var(--surface); border: 1px solid var(--border-subtle);
+    border-radius: 100px; overflow: hidden;
+  }
+  .lang-switch button {
+    padding: 0.35rem 0.75rem; font-size: 0.7rem; font-family: inherit; font-weight: 500;
+    letter-spacing: 0.08em; border: none; background: transparent; color: var(--text-dim);
+    cursor: pointer; transition: all 0.25s ease;
+  }
+  .lang-switch button:hover { color: var(--text-body); }
+  .lang-switch button.active { color: var(--flux-400); background: rgba(90, 169, 230, 0.12); }
+
+  .hero { padding-top: 4rem; max-width: 46rem; }
+  .eyebrow {
+    font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--flux-400); margin-bottom: 1.1rem;
+  }
+  h1 { font-size: 2.3rem; line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; color: var(--text-bright); }
+  .dek { margin-top: 1.3rem; font-size: 1.02rem; line-height: 1.65; color: var(--text-body); }
+  .meta { margin-top: 1.4rem; font-size: 0.78rem; color: var(--text-dim); }
+
+  .stats {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8rem;
+    margin-top: 3rem;
+  }
+  .stat {
+    background: var(--surface); border: 1px solid var(--border-neutral);
+    border-radius: 10px; padding: 1.1rem 1rem;
+  }
+  .stat .n { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; color: var(--text-bright); }
+  .stat .n.accent { color: var(--flux-400); }
+  .stat .l { font-size: 0.72rem; color: var(--text-dim); margin-top: 0.4rem; }
+
+  .layout { display: flex; flex-wrap: wrap; gap: 3rem; margin-top: 3.6rem; }
+  .main-col { flex: 999 1 32rem; min-width: 0; }
+  .side-col { flex: 0 1 16rem; min-width: 0; }
+
+  h2.label {
+    font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--text-dim); font-weight: 500; margin-top: 3.4rem;
+  }
+  .layout h2.label:first-child { margin-top: 0; }
+  .prose { margin-top: 0.9rem; font-size: 0.92rem; line-height: 1.7; color: var(--text-body); }
+  .prose + .prose { margin-top: 0.8rem; }
+
+  .pic-slot {
+    width: 100%; aspect-ratio: 16/9; margin-top: 1.8rem; border-radius: 10px;
+    background: #101823; border: 1px solid var(--border-neutral);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-dim); font-size: 0.78rem; text-align: center; padding: 1rem;
+  }
+
+  .step { display: flex; gap: 1rem; margin-top: 1.6rem; }
+  .step .n {
+    flex: 0 0 2rem; height: 2rem; border-radius: 999px;
+    border: 1px solid rgba(90, 169, 230, 0.35); color: var(--flux-400);
+    display: flex; align-items: center; justify-content: center; font-size: 0.78rem;
+  }
+  .step .body { min-width: 0; }
+  .step .t { font-size: 0.95rem; font-weight: 500; color: var(--text-bright); }
+  .step .d { margin-top: 0.4rem; font-size: 0.86rem; line-height: 1.65; color: var(--text-soft); }
+
+  table.t { width: 100%; margin-top: 1.4rem; font-size: 0.8rem; border-collapse: separate; border-spacing: 0; border: 1px solid var(--border-neutral); border-radius: 10px; overflow: hidden; }
+  table.t th, table.t td { padding: 0.75rem 0.85rem; border-bottom: 1px solid var(--border-neutral); }
+  table.t tbody tr:last-child th, table.t tbody tr:last-child td { border-bottom: none; }
+  table.t thead th { text-align: right; color: var(--text-dim); font-weight: 500; }
+  table.t thead th:first-child { text-align: left; }
+  table.t tbody th { text-align: left; font-weight: 400; color: var(--text-body); }
+  table.t tbody td { text-align: right; color: var(--text-dim); }
+  .row-best th { font-weight: 500; color: var(--flux-400) !important; }
+  .row-best td:first-of-type { font-weight: 600; color: var(--flux-400) !important; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+  .chip {
+    font-size: 0.72rem; padding: 0.4rem 0.65rem; border-radius: 7px;
+    background: var(--surface); border: 1px solid var(--border-neutral); color: var(--text-body);
+  }
+
+  .link-row {
+    display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1rem;
+  }
+  .link-row a {
+    font-size: 0.82rem; text-decoration: none; padding: 0.7rem 0.85rem;
+    border-radius: 9px; background: var(--surface); border: 1px solid var(--border-neutral);
+    display: flex; justify-content: space-between; color: var(--flux-300);
+  }
+  .link-row a:hover { border-color: rgba(90, 169, 230, 0.35); }
+  .link-row a span { color: var(--text-dim); }
+
+  footer {
+    margin-top: 5.5rem; padding-top: 1.6rem; border-top: 1px solid var(--border-neutral);
+    display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-dim);
+  }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--flux-400); }
+
+  @media (max-width: 680px) {
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    h1 { font-size: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sheet">
+
+  <div class="topbar">
+    <a href="../index.html" class="back" data-en="&larr; Projects">&larr; Proyectos</a>
+    <div class="lang-switch" id="langSwitch" role="group" aria-label="Idioma / Language">
+      <button data-lang="es" aria-label="Español">ES</button>
+      <button data-lang="en" aria-label="English">EN</button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="eyebrow" data-en="Deep learning &middot; Computer vision">Deep learning &middot; Visión por computadora</div>
+    <h1 data-en="Semantic segmentation in video">Segmentación semántica en video</h1>
+    <p class="dek" data-en="Three-class model over 1080p frames, delivered as ONNX under strict production constraints. The real challenge wasn't the architecture &mdash; it was that the training set arrived unlabeled.">Modelo de tres clases sobre frames en 1080p, entregado como ONNX bajo restricciones estrictas de producción. El reto real no estaba en la arquitectura: estaba en que el conjunto de entrenamiento llegó sin etiquetas.</p>
+    <div class="meta" data-en="November 2026 &middot; Leaderboard competition &middot; Team project">Noviembre 2026 &middot; Competencia con leaderboard &middot; Proyecto en equipo</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="n accent">77.09</div>
+      <div class="l" data-en="final mIoU">mIoU final</div>
+    </div>
+    <div class="stat">
+      <div class="n">4.º</div>
+      <div class="l" data-en="leaderboard rank">lugar en el leaderboard</div>
+    </div>
+    <div class="stat">
+      <div class="n">198 ms</div>
+      <div class="l" data-en="per frame on CPU">por frame en CPU</div>
+    </div>
+    <div class="stat">
+      <div class="n">63</div>
+      <div class="l" data-en="images, none labeled">imágenes, ninguna etiquetada</div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="main-col">
+
+      <h2 class="label" data-en="The challenge">El reto</h2>
+      <p class="prose" data-en="Segment every pixel of a frame into three classes, delivering the model as ONNX under a closed contract: 1080&times;1920 input, under 500&nbsp;ms per frame on the server's CPU, and under 250&nbsp;MB in size. The metric was the mIoU of the two classes of interest. The kit shipped with 63 unannotated training images and 8 validation images with ground truth.">Segmentar cada píxel de un frame en tres clases, entregando el modelo como ONNX con un contrato cerrado: entrada de 1080&times;1920, menos de 500&nbsp;ms por frame en el CPU del servidor y menos de 250&nbsp;MB de peso. La métrica era el mIoU de las dos clases de interés. El kit traía 63 imágenes de entrenamiento sin anotar y 8 de validación con ground truth.</p>
+
+      <div class="pic-slot" data-en="Predicted masks over a validation frame">Máscaras predichas sobre un frame de validación</div>
+
+      <h2 class="label" data-en="How I solved it">Cómo lo resolví</h2>
+
+      <div class="step">
+        <div class="n">1</div>
+        <div class="body">
+          <div class="t" data-en="Auto-labeling with foundation models">Auto-etiquetado con modelos fundacionales</div>
+          <p class="d" data-en="Shape detection, mask extraction and per-instance classification, chained into a single pipeline. I calibrated it against the validation ground truth with the official metric: 0.669.">Detección de figuras, extracción de máscaras y clasificación de cada instancia, encadenadas en un solo pipeline. Lo calibré contra el ground truth de validación con la métrica oficial: 0.669.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="n">2</div>
+        <div class="body">
+          <div class="t" data-en="A trained classifier instead of zero-shot">Clasificador aprendido en lugar de zero-shot</div>
+          <p class="d" data-en="I replaced zero-shot classification with embeddings plus a logistic regression, validated with leave-one-image-out. The labeler went from 0.669 to 0.920 &mdash; the biggest jump in the project.">Sustituí la clasificación sin ejemplos por embeddings más una regresión logística, validada dejando una imagen fuera cada vez. El etiquetador pasó de 0.669 a 0.920: el mayor salto del proyecto.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="n">3</div>
+        <div class="body">
+          <div class="t" data-en="Architecture chosen by latency budget">Arquitectura elegida por presupuesto de latencia</div>
+          <p class="d" data-en="I measured several encoder/decoder combinations against the server's real limit, and discarded the one with the best metric because it didn't fit in time under load.">Medí varias combinaciones de encoder y decoder contra el límite real del servidor, y descarté la que daba mejor métrica porque no entraba en tiempo bajo carga.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="n">4</div>
+        <div class="body">
+          <div class="t" data-en="Assisted manual correction">Corrección manual asistida</div>
+          <p class="d" data-en="I generated views with every object numbered and reviewed all 63 frames: 117 corrections, including real instances the automatic filter had discarded.">Generé vistas con cada objeto numerado y revisé los 63 frames: 117 correcciones, incluyendo instancias reales que el filtro automático había descartado.</p>
+        </div>
+      </div>
+
+      <h2 class="label" data-en="Results by iteration">Resultados por iteración</h2>
+
+      <table class="t">
+        <thead>
+          <tr>
+            <th data-en="Iteration">Iteración</th>
+            <th>mIoU</th>
+            <th data-en="Per class">Por clase</th>
+            <th data-en="Latency">Latencia</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th data-en="Light model, new labels">Modelo ligero, etiquetas nuevas</th>
+            <td>66.67</td><td>76.2 / 57.1</td><td>229 ms</td>
+          </tr>
+          <tr>
+            <th data-en="+ validation images">+ imágenes de validación</th>
+            <td>68.64</td><td>78.8 / 58.5</td><td>234 ms</td>
+          </tr>
+          <tr>
+            <th data-en="+ 93 manual corrections">+ 93 correcciones manuales</th>
+            <td>67.98</td><td>74.0 / 62.0</td><td>320 ms</td>
+          </tr>
+          <tr>
+            <th data-en="Corrections + validation">Correcciones + validación</th>
+            <td>71.35</td><td>77.9 / 64.8</td><td>198 ms</td>
+          </tr>
+          <tr>
+            <th data-en="Larger encoder">Encoder más grande</th>
+            <td>73.09</td><td>77.3 / 68.9</td><td>450 ms</td>
+          </tr>
+          <tr class="row-best">
+            <th data-en="117 corrections + augmentation">117 correcciones + aumentación</th>
+            <td>77.09</td><td>82.5 / 71.7</td><td>&mdash;</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2 class="label" data-en="What I learned">Lo que aprendí</h2>
+      <p class="prose" data-en="The bottleneck was the labels, not the architecture: the two big jumps came from the trained classifier and the manual review, not from changing models.">El cuello de botella eran las etiquetas, no la arquitectura: los dos saltos grandes vinieron del clasificador aprendido y de la revisión manual, no de cambiar de modelo.</p>
+      <p class="prose" data-en="With only 8 validation images, the local metric stopped predicting the real result. Past a certain point I had to change judges and trust the leaderboard.">Con 8 imágenes de validación, la métrica local dejó de predecir el resultado real. A partir de cierto punto tuve que cambiar de juez y confiar en el leaderboard.</p>
+      <p class="prose" data-en="Server latency varied up to 2&times; depending on load, so the margin against the limit was part of the design, not a measurement detail.">La latencia del servidor variaba hasta el doble según la carga, así que el margen contra el límite era parte del diseño, no un detalle de medición.</p>
+
+    </div>
+
+    <div class="side-col">
+      <h2 class="label" data-en="Stack">Stack</h2>
+      <div class="chips">
+        <span class="chip">PyTorch</span>
+        <span class="chip">ONNX Runtime</span>
+        <span class="chip">Grounding DINO</span>
+        <span class="chip">SAM</span>
+        <span class="chip">CLIP</span>
+        <span class="chip">EfficientNet</span>
+        <span class="chip">MobileNetV2</span>
+        <span class="chip">Colab GPU</span>
+      </div>
+
+      <h2 class="label" data-en="Role">Rol</h2>
+      <p class="prose" data-en="Labeling pipeline, training and model export.">Pipeline de etiquetado, entrenamiento y exportación del modelo.</p>
+    </div>
+  </div>
+
+  <footer>
+    <span>&copy; <span id="year"></span> Abraham Buenrostro Cruces</span>
+    <a href="cdp.html" data-en="Next project &rarr;">Siguiente proyecto &rarr;</a>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  const TITLES = {
+    es: 'Segmentación semántica en video — Abraham Buenrostro',
+    en: 'Semantic segmentation in video — Abraham Buenrostro'
+  };
+
+  const langButtons = document.querySelectorAll('.lang-switch button');
+
+  function applyLang(lang) {
+    document.documentElement.lang = lang;
+    document.title = TITLES[lang];
+
+    document.querySelectorAll('[data-en]').forEach(el => {
+      if (el.dataset.es === undefined) el.dataset.es = el.innerHTML;
+      el.innerHTML = (lang === 'en') ? el.dataset.en : el.dataset.es;
+    });
+
+    langButtons.forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+    try { localStorage.setItem('lang', lang); } catch (e) {}
+  }
+
+  langButtons.forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+
+  let saved = null;
+  try { saved = localStorage.getItem('lang'); } catch (e) {}
+  const initial = saved || ((navigator.language || '').startsWith('en') ? 'en' : 'es');
+  applyLang(initial);
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+})();
+</script>
+
+</body>
+</html>

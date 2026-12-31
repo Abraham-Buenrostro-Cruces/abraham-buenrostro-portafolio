@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plataforma de datos de cliente — Abraham Buenrostro</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<meta name="description" content="Plataforma de datos de cliente: resolución de identidad basada en grafos, capa analítica y automatización, nativa en el data warehouse.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg-deep:      #06070A;
+    --surface:      #0E141B;
+    --text-body:    #AEB9C6;
+    --text-soft:    #97A3B1;
+    --text-bright:  #EEF2F7;
+    --text-dim:     #6F7884;
+    --flux-400:     #5AA9E6;
+    --flux-300:     #86C3EE;
+    --border-subtle:  rgba(90, 169, 230, 0.15);
+    --border-neutral: rgba(255, 255, 255, 0.08);
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg-deep);
+    color: var(--text-body);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sheet { max-width: 1080px; margin: 0 auto; padding: 1.75rem 1.5rem 5rem; }
+
+  .topbar { display: flex; justify-content: space-between; align-items: center; }
+  .back {
+    font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
+    text-decoration: none; color: var(--text-dim); transition: color 0.2s;
+  }
+  .back:hover { color: var(--flux-400); }
+
+  .lang-switch {
+    display: flex; background: var(--surface); border: 1px solid var(--border-subtle);
+    border-radius: 100px; overflow: hidden;
+  }
+  .lang-switch button {
+    padding: 0.35rem 0.75rem; font-size: 0.7rem; font-family: inherit; font-weight: 500;
+    letter-spacing: 0.08em; border: none; background: transparent; color: var(--text-dim);
+    cursor: pointer; transition: all 0.25s ease;
+  }
+  .lang-switch button:hover { color: var(--text-body); }
+  .lang-switch button.active { color: var(--flux-400); background: rgba(90, 169, 230, 0.12); }
+
+  .hero { padding-top: 4rem; max-width: 46rem; }
+  .eyebrow {
+    font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--flux-400); margin-bottom: 1.1rem;
+  }
+  h1 { font-size: 2.3rem; line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; color: var(--text-bright); }
+  .dek { margin-top: 1.3rem; font-size: 1.02rem; line-height: 1.65; color: var(--text-body); }
+  .meta { margin-top: 1.4rem; font-size: 0.78rem; color: var(--text-dim); }
+
+  .stats {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8rem;
+    margin-top: 3rem;
+  }
+  .stat {
+    background: var(--surface); border: 1px solid var(--border-neutral);
+    border-radius: 10px; padding: 1.1rem 1rem;
+  }
+  .stat .n { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; color: var(--text-bright); }
+  .stat .n.accent { color: var(--flux-400); }
+  .stat .l { font-size: 0.72rem; color: var(--text-dim); margin-top: 0.4rem; }
+
+  .layout { display: flex; flex-wrap: wrap; gap: 3rem; margin-top: 3.6rem; }
+  .main-col { flex: 999 1 32rem; min-width: 0; }
+  .side-col { flex: 0 1 16rem; min-width: 0; }
+
+  h2.label {
+    font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--text-dim); font-weight: 500; margin-top: 3.4rem;
+  }
+  .layout h2.label:first-child { margin-top: 0; }
+  .prose { margin-top: 0.9rem; font-size: 0.92rem; line-height: 1.7; color: var(--text-body); }
+  .prose + .prose { margin-top: 0.8rem; }
+
+  .pic-slot {
+    width: 100%; aspect-ratio: 16/9; margin-top: 1.8rem; border-radius: 10px;
+    background: #101823; border: 1px solid var(--border-neutral);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-dim); font-size: 0.78rem; text-align: center; padding: 1rem;
+  }
+
+  .step { display: flex; gap: 1rem; margin-top: 1.6rem; }
+  .step .n {
+    flex: 0 0 2rem; height: 2rem; border-radius: 999px;
+    border: 1px solid rgba(90, 169, 230, 0.35); color: var(--flux-400);
+    display: flex; align-items: center; justify-content: center; font-size: 0.78rem;
+  }
+  .step .body { min-width: 0; }
+  .step .t { font-size: 0.95rem; font-weight: 500; color: var(--text-bright); }
+  .step .d { margin-top: 0.4rem; font-size: 0.86rem; line-height: 1.65; color: var(--text-soft); }
+
+  table.t { width: 100%; margin-top: 1.4rem; font-size: 0.8rem; border-collapse: separate; border-spacing: 0; border: 1px solid var(--border-neutral); border-radius: 10px; overflow: hidden; }
+  table.t th, table.t td { padding: 0.75rem 0.85rem; border-bottom: 1px solid var(--border-neutral); text-align: left; }
+  table.t tbody tr:last-child th, table.t tbody tr:last-child td { border-bottom: none; }
+  table.t thead th { color: var(--text-dim); font-weight: 500; }
+  table.t tbody th { font-weight: 500; color: var(--flux-400); }
+  table.t tbody td { color: var(--text-body); }
+  table.t tbody td:last-child { color: var(--text-dim); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+  .chip {
+    font-size: 0.72rem; padding: 0.4rem 0.65rem; border-radius: 7px;
+    background: var(--surface); border: 1px solid var(--border-neutral); color: var(--text-body);
+  }
+
+  .note {
+    margin-top: 0.9rem; font-size: 0.78rem; line-height: 1.6; color: var(--text-dim);
+    padding: 0.85rem; border-radius: 9px; background: var(--surface); border: 1px solid var(--border-neutral);
+  }
+
+  footer {
+    margin-top: 5.5rem; padding-top: 1.6rem; border-top: 1px solid var(--border-neutral);
+    display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-dim);
+  }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--flux-400); }
+
+  @media (max-width: 680px) {
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    h1 { font-size: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sheet">
+
+  <div class="topbar">
+    <a href="../index.html" class="back" data-en="&larr; Projects">&larr; Proyectos</a>
+    <div class="lang-switch" id="langSwitch" role="group" aria-label="Idioma / Language">
+      <button data-lang="es" aria-label="Español">ES</button>
+      <button data-lang="en" aria-label="English">EN</button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="eyebrow" data-en="Data engineering &middot; Identity resolution">Ingeniería de datos &middot; Resolución de identidad</div>
+    <h1 data-en="Customer Data Platform">Plataforma de datos de cliente</h1>
+    <p class="dek" data-en="A single customer view built natively on the data warehouse, out of systems that described the same person without sharing an identifier. It now powers campaign operations and business analytics.">Vista única de cliente construida nativamente sobre el data warehouse, a partir de sistemas que describían a la misma persona sin compartir identificador. Hoy alimenta la operación de campañas y la analítica de negocio.</p>
+    <div class="meta" data-en="2026 &middot; In production &middot; Passenger transport sector">2026 &middot; En producción &middot; Sector transporte de pasajeros</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="n accent">3</div>
+      <div class="l" data-en="identity sources unified">fuentes de identidad unificadas</div>
+    </div>
+    <div class="stat">
+      <div class="n">[N]</div>
+      <div class="l" data-en="customers in the unified view">clientes en la vista única</div>
+    </div>
+    <div class="stat">
+      <div class="n">Diario</div>
+      <div class="l" data-en="automated run">ejecución automatizada</div>
+    </div>
+    <div class="stat">
+      <div class="n">[N]</div>
+      <div class="l" data-en="months of history">meses de histórico</div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="main-col">
+
+      <h2 class="label" data-en="The challenge">El reto</h2>
+      <p class="prose" data-en="Three systems described the same person without sharing an identifier: one stored the transaction, another the account, another the wallet. No business question &mdash; how much is a customer worth, when do they come back, what do they pay with &mdash; could be answered without first deciding which records were the same person.">Tres sistemas describían a la misma persona sin compartir un identificador: uno guardaba la transacción, otro la cuenta y otro el monedero. Ninguna pregunta de negocio &mdash;cuánto vale un cliente, cuándo vuelve, con qué paga&mdash; podía responderse sin decidir primero qué registros eran la misma persona.</p>
+
+      <div class="pic-slot" data-en="Identity resolution flow diagram">Diagrama del flujo de resolución de identidad</div>
+
+      <h2 class="label" data-en="How I solved it">Cómo lo resolví</h2>
+
+      <div class="step">
+        <div class="n">1</div>
+        <div class="body">
+          <div class="t" data-en="Identity as a graph problem">La identidad como problema de grafos</div>
+          <p class="d" data-en="Email and phone as nodes, matches as edges. Every connected component of the graph is a person, and from it comes a stable identifier that travels to the rest of the model.">Correo y teléfono como nodos, las coincidencias como aristas. Cada componente conexa del grafo es una persona, y de ella sale un identificador estable que viaja al resto del modelo.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="n">2</div>
+        <div class="body">
+          <div class="t" data-en="Surviving record and merge detection">Registro superviviente y detección de fusiones</div>
+          <p class="d" data-en="Rules for choosing which version of the data survives when several records resolve into one, and an auditable trail of when two identities become the same.">Reglas para elegir qué versión de los datos sobrevive cuando varios registros se resuelven en uno, y rastro auditable de cuándo dos identidades pasan a ser la misma.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="n">3</div>
+        <div class="body">
+          <div class="t" data-en="An analytics layer over resolved identity">Capa analítica sobre la identidad resuelta</div>
+          <p class="d" data-en="Behavior views are built once on top of the unified identifier, instead of recalculating customer logic in every report that needs it.">Las vistas de comportamiento se construyen una sola vez sobre el identificador unificado, en lugar de recalcular la lógica de cliente en cada reporte que la necesita.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="n">4</div>
+        <div class="body">
+          <div class="t" data-en="Orchestration and delivery">Orquestación y entrega</div>
+          <p class="d" data-en="Scheduled daily run with sequential dependency handling, and output in Parquet over object storage so other platforms can consume the table without touching the warehouse.">Ejecución diaria programada con manejo de dependencias secuenciales, y salida en Parquet sobre almacenamiento de objetos para que otras plataformas consuman la tabla sin tocar el warehouse.</p>
+        </div>
+      </div>
+
+      <h2 class="label" data-en="The analytics layer">La capa analítica</h2>
+
+      <table class="t">
+        <thead>
+          <tr>
+            <th data-en="View">Vista</th>
+            <th data-en="What it answers">Qué responde</th>
+            <th data-en="Grain">Grano</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th data-en="Unified identity">Identidad unificada</th>
+            <td data-en="Which records are the same person">Qué registros son la misma persona</td>
+            <td data-en="Customer">Cliente</td>
+          </tr>
+          <tr>
+            <th>RFM</th>
+            <td data-en="Recency, frequency and monetary value">Recencia, frecuencia y valor monetario</td>
+            <td data-en="Customer">Cliente</td>
+          </tr>
+          <tr>
+            <th data-en="Seasonality">Estacionalidad</th>
+            <td data-en="What time of year they buy">En qué momentos del año compra</td>
+            <td data-en="Customer &times; month">Cliente &times; mes</td>
+          </tr>
+          <tr>
+            <th data-en="Payment methods">Formas de pago</th>
+            <td data-en="What they pay with and how it changes">Con qué paga y cómo cambia</td>
+            <td data-en="Customer &times; method">Cliente &times; método</td>
+          </tr>
+          <tr>
+            <th data-en="Last purchase">Última compra</th>
+            <td data-en="What and when was the most recent one">Qué y cuándo fue lo más reciente</td>
+            <td data-en="Customer">Cliente</td>
+          </tr>
+          <tr>
+            <th data-en="Monthly snapshot">Corte mensual</th>
+            <td data-en="How the profile evolves over time">Cómo evoluciona el perfil en el tiempo</td>
+            <td data-en="Customer &times; month">Cliente &times; mes</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2 class="label" data-en="What I learned">Lo que aprendí</h2>
+      <p class="prose" data-en="Identity resolution is a graph problem, not a chain of rules. Framing it that way avoids the case that breaks any heuristic: A matches B, B matches C, and A never matches C directly.">La resolución de identidad es un problema de grafos, no una cadena de reglas. Plantearlo así evita el caso que rompe cualquier heurística: A coincide con B, B con C, y A con C nunca directamente.</p>
+      <p class="prose" data-en="The grain of each view is the most expensive decision to undo. Defining it before writing the first query saved more time than any optimization that came after.">El grano de cada vista es la decisión más cara de deshacer. Definirlo antes de escribir la primera consulta ahorró más tiempo que cualquier optimización posterior.</p>
+      <p class="prose" data-en="A single view with no history answers what a customer is like today, but not how they changed. The monthly snapshot turned the platform into something you can measure effect with.">Una vista única sin histórico responde cómo es un cliente hoy, pero no cómo cambió. El corte mensual convirtió la plataforma en algo con lo que se puede medir efecto.</p>
+
+    </div>
+
+    <div class="side-col">
+      <h2 class="label" data-en="Stack">Stack</h2>
+      <div class="chips">
+        <span class="chip">Redshift</span>
+        <span class="chip">SQL</span>
+        <span class="chip">Python</span>
+        <span class="chip">S3</span>
+        <span class="chip">Parquet</span>
+        <span class="chip" data-en="Marketing Cloud">Marketing Cloud</span>
+      </div>
+
+      <h2 class="label" data-en="Role">Rol</h2>
+      <p class="prose" data-en="Design of the identity model, implementation of the analytics layer, and automation.">Diseño del modelo de identidad, implementación de la capa analítica y automatización.</p>
+
+      <h2 class="label" data-en="Note">Nota</h2>
+      <p class="note" data-en="Work project. The architecture and modeling decisions are described; no system names, schemas or data are included.">Proyecto de trabajo. Se describen la arquitectura y las decisiones de modelado; no se incluyen nombres de sistemas, esquemas ni datos.</p>
+    </div>
+  </div>
+
+  <footer>
+    <span>&copy; <span id="year"></span> Abraham Buenrostro Cruces</span>
+    <a href="segmentacion.html" data-en="Next project &rarr;">Siguiente proyecto &rarr;</a>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  const TITLES = {
+    es: 'Plataforma de datos de cliente — Abraham Buenrostro',
+    en: 'Customer Data Platform — Abraham Buenrostro'
+  };
+
+  const langButtons = document.querySelectorAll('.lang-switch button');
+
+  function applyLang(lang) {
+    document.documentElement.lang = lang;
+    document.title = TITLES[lang];
+
+    document.querySelectorAll('[data-en]').forEach(el => {
+      if (el.dataset.es === undefined) el.dataset.es = el.innerHTML;
+      el.innerHTML = (lang === 'en') ? el.dataset.en : el.dataset.es;
+    });
+
+    langButtons.forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+    try { localStorage.setItem('lang', lang); } catch (e) {}
+  }
+
+  langButtons.forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+
+  let saved = null;
+  try { saved = localStorage.getItem('lang'); } catch (e) {}
+  const initial = saved || ((navigator.language || '').startsWith('en') ? 'en' : 'es');
+  applyLang(initial);
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+})();
+</script>
+
+</body>
+</html>
