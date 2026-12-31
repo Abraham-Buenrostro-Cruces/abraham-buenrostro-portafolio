@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clúster físico de Apache Spark — Abraham Buenrostro</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<meta name="description" content="Clúster de Spark montado con máquinas físicas —red, nodos Linux, contenedores— y entrenamiento distribuido, comparado contra la nube.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg-deep: #06070A; --surface: #0E141B;
+    --text-body: #AEB9C6; --text-soft: #97A3B1; --text-bright: #EEF2F7; --text-dim: #6F7884;
+    --flux-400: #5AA9E6; --flux-300: #86C3EE;
+    --border-subtle: rgba(90, 169, 230, 0.15); --border-neutral: rgba(255, 255, 255, 0.08);
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: var(--font-sans); background: var(--bg-deep); color: var(--text-body); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  .sheet { max-width: 1080px; margin: 0 auto; padding: 1.75rem 1.5rem 5rem; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; }
+  .back { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; color: var(--text-dim); transition: color 0.2s; }
+  .back:hover { color: var(--flux-400); }
+  .lang-switch { display: flex; background: var(--surface); border: 1px solid var(--border-subtle); border-radius: 100px; overflow: hidden; }
+  .lang-switch button { padding: 0.35rem 0.75rem; font-size: 0.7rem; font-family: inherit; font-weight: 500; letter-spacing: 0.08em; border: none; background: transparent; color: var(--text-dim); cursor: pointer; transition: all 0.25s ease; }
+  .lang-switch button:hover { color: var(--text-body); }
+  .lang-switch button.active { color: var(--flux-400); background: rgba(90, 169, 230, 0.12); }
+  .hero { padding-top: 4rem; max-width: 46rem; }
+  .eyebrow { font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--flux-400); margin-bottom: 1.1rem; }
+  h1 { font-size: 2.3rem; line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; color: var(--text-bright); }
+  .dek { margin-top: 1.3rem; font-size: 1.02rem; line-height: 1.65; color: var(--text-body); }
+  .meta { margin-top: 1.4rem; font-size: 0.78rem; color: var(--text-dim); }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; margin-top: 3rem; }
+  .stat { background: var(--surface); border: 1px solid var(--border-neutral); border-radius: 10px; padding: 1.1rem 1rem; }
+  .stat .n { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; color: var(--text-bright); }
+  .stat .n.accent { color: var(--flux-400); }
+  .stat .l { font-size: 0.72rem; color: var(--text-dim); margin-top: 0.4rem; }
+  .layout { display: flex; flex-wrap: wrap; gap: 3rem; margin-top: 3.6rem; }
+  .main-col { flex: 999 1 32rem; min-width: 0; }
+  .side-col { flex: 0 1 16rem; min-width: 0; }
+  h2.label { font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-dim); font-weight: 500; margin-top: 3.4rem; }
+  .layout h2.label:first-child { margin-top: 0; }
+  .prose { margin-top: 0.9rem; font-size: 0.92rem; line-height: 1.7; color: var(--text-body); }
+  .prose + .prose { margin-top: 0.8rem; }
+  .pic-slot { width: 100%; aspect-ratio: 16/9; margin-top: 1.8rem; border-radius: 10px; background: #101823; border: 1px solid var(--border-neutral); display: flex; align-items: center; justify-content: center; color: var(--text-dim); font-size: 0.78rem; text-align: center; padding: 1rem; }
+  .step { display: flex; gap: 1rem; margin-top: 1.6rem; }
+  .step .n { flex: 0 0 2rem; height: 2rem; border-radius: 999px; border: 1px solid rgba(90, 169, 230, 0.35); color: var(--flux-400); display: flex; align-items: center; justify-content: center; font-size: 0.78rem; }
+  .step .body { min-width: 0; }
+  .step .t { font-size: 0.95rem; font-weight: 500; color: var(--text-bright); }
+  .step .d { margin-top: 0.4rem; font-size: 0.86rem; line-height: 1.65; color: var(--text-soft); }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+  .chip { font-size: 0.72rem; padding: 0.4rem 0.65rem; border-radius: 7px; background: var(--surface); border: 1px solid var(--border-neutral); color: var(--text-body); }
+  .note { margin-top: 0.9rem; font-size: 0.78rem; line-height: 1.6; color: var(--text-dim); padding: 0.85rem; border-radius: 9px; background: var(--surface); border: 1px solid var(--border-neutral); }
+  .testimonial { margin-top: 1.4rem; border-radius: 12px; background: var(--surface); border: 1px solid var(--border-neutral); padding: 1.5rem; }
+  .testimonial-head { display: flex; gap: 0.9rem; align-items: center; }
+  .avatar { flex: 0 0 2.75rem; height: 2.75rem; border-radius: 999px; background: rgba(90,169,230,.14); color: var(--flux-400); display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 600; }
+  .testimonial .name { font-size: 0.9rem; font-weight: 500; color: var(--text-bright); }
+  .testimonial .role { font-size: 0.75rem; color: var(--text-dim); margin-top: 0.2rem; }
+  .testimonial .quote { margin-top: 1.1rem; font-size: 0.92rem; line-height: 1.65; color: #C3CCD6; }
+  .testimonial .foot { margin-top: 1.1rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; }
+  .testimonial .foot a { color: var(--flux-300); text-decoration: none; }
+  .testimonial .foot span { color: var(--text-dim); }
+  footer { margin-top: 5.5rem; padding-top: 1.6rem; border-top: 1px solid var(--border-neutral); display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-dim); }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--flux-400); }
+  @media (max-width: 680px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } h1 { font-size: 1.8rem; } }
+</style>
+</head>
+<body>
+
+<div class="sheet">
+
+  <div class="topbar">
+    <a href="../index.html" class="back" data-en="&larr; Projects">&larr; Proyectos</a>
+    <div class="lang-switch" id="langSwitch" role="group" aria-label="Idioma / Language">
+      <button data-lang="es" aria-label="Español">ES</button>
+      <button data-lang="en" aria-label="English">EN</button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="eyebrow" data-en="Distributed computing &middot; Infrastructure">Cómputo distribuido &middot; Infraestructura</div>
+    <h1 data-en="Physical Apache Spark cluster">Clúster físico de Apache Spark</h1>
+    <p class="dek" data-en="Setting up a Spark cluster with real machines &mdash; cabling, networking, Linux nodes, containers &mdash; and training a machine-learning model on it, to measure against the alternative of standing up the same service in the cloud.">Montar un clúster de Spark con máquinas reales &mdash;cableado, red, nodos Linux, contenedores&mdash; y entrenar un modelo de aprendizaje automático sobre él, para medir contra la alternativa de levantar el mismo servicio en la nube.</p>
+    <div class="meta" data-en="Final project, Parallel and Concurrent Programming &middot; FES Acatlán, UNAM">Proyecto final de Programación Paralela y Concurrente &middot; FES Acatlán, UNAM</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="n accent">[N]</div><div class="l" data-en="physical nodes connected">nodos físicos conectados</div></div>
+    <div class="stat"><div class="n">Propia</div><div class="l" data-en="infrastructure, not managed">infraestructura, no administrada</div></div>
+    <div class="stat"><div class="n">[N]</div><div class="l" data-en="people on the team">personas en el equipo</div></div>
+  </div>
+
+  <div class="layout">
+    <div class="main-col">
+
+      <h2 class="label" data-en="The challenge">El reto</h2>
+      <p class="prose" data-en="Almost everyone learns distributed computing with a managed cluster: you request the nodes, they appear, and the hard part stays hidden behind a console. The assignment here was the opposite: build it with physical machines, from zero, and discover along the way everything a cloud service does for you without you noticing.">Casi todo el mundo aprende cómputo distribuido con un clúster administrado: se piden los nodos, aparecen, y la parte difícil queda escondida detrás de una consola. La consigna aquí era la contraria: armarlo con máquinas físicas, de cero, y descubrir en el camino todo lo que un servicio en la nube hace por ti sin que te enteres.</p>
+
+      <div class="pic-slot" data-en="The assembled cluster and the team">El clúster montado y el equipo de trabajo</div>
+
+      <h2 class="label" data-en="How we did it">Cómo lo hicimos</h2>
+
+      <div class="step"><div class="n">1</div><div class="body">
+        <div class="t" data-en="Network and nodes">Red y nodos</div>
+        <p class="d" data-en="Configuring the network between machines, addressing, inter-node access, and preparing each Linux box so the cluster could even recognize itself.">Configuración de la red entre máquinas, direccionamiento, acceso entre nodos y preparación de cada equipo Linux para que el clúster pudiera siquiera reconocerse a sí mismo.</p>
+      </div></div>
+
+      <div class="step"><div class="n">2</div><div class="body">
+        <div class="t" data-en="Spark in containers">Spark en contenedores</div>
+        <p class="d" data-en="Deploying the coordinator node and the workers with Docker, so the environment would be reproducible across machines with different configurations.">Despliegue del nodo coordinador y de los trabajadores con Docker, de modo que el entorno fuera reproducible en máquinas con configuraciones distintas entre sí.</p>
+      </div></div>
+
+      <div class="step"><div class="n">3</div><div class="body">
+        <div class="t" data-en="Distributed training">Entrenamiento distribuido</div>
+        <p class="d" data-en="Training a machine-learning model split across the nodes, which is where parallelism theory stops being theory and data partitioning and real coordination show up.">Entrenamiento de un modelo de aprendizaje automático repartido entre los nodos, que es donde la teoría del paralelismo deja de ser teoría y aparecen el reparto de datos y la coordinación real.</p>
+      </div></div>
+
+      <div class="step"><div class="n">4</div><div class="body">
+        <div class="t" data-en="Comparison against the cloud">Comparación contra la nube</div>
+        <p class="d" data-en="Measuring performance and operational effort against standing up the same managed service, which was the real point of the exercise.">Medición del desempeño y del esfuerzo de operación frente a levantar el mismo servicio administrado, que era el verdadero objetivo del ejercicio.</p>
+      </div></div>
+
+      <h2 class="label" data-en="What I learned">Lo que aprendí</h2>
+      <p class="prose" data-en="The cloud doesn't sell computers, it sells the hours you don't spend configuring them. You only really understand that after spending those hours once.">La nube no vende computadoras, vende las horas que no gastas configurándolas. Eso solo se entiende de verdad después de pasar esas horas una vez.</p>
+      <p class="prose" data-en="A cluster of your own pays off when the load is constant and predictable. As soon as it's intermittent, the managed option wins even if the hourly math says otherwise, because the real cost includes whoever maintains it.">Un clúster propio vale la pena cuando la carga es constante y predecible. En cuanto es intermitente, lo administrado gana aunque el cálculo por hora diga lo contrario, porque el costo real incluye a quien lo mantiene.</p>
+      <p class="prose" data-en="[Add a number from the comparison here: training time on the own cluster versus the managed service.]">[Agrega aquí un número de la comparación: tiempo de entrenamiento en el clúster propio frente al servicio administrado.]</p>
+
+      <h2 class="label" data-en="External reference">Referencia externa</h2>
+      <div class="testimonial">
+        <div class="testimonial-head">
+          <div class="avatar">JF</div>
+          <div>
+            <div class="name">Dr. José Gustavo Fuentes</div>
+            <div class="role" data-en="Course instructor &middot; PhD in AI">Profesor del curso &middot; PhD in AI</div>
+          </div>
+        </div>
+        <p class="quote" data-en="&ldquo;The group set up a physical Apache Spark cluster, connected nodes, configured the network&hellip; and trained a model on that environment.&rdquo;">&ldquo;El grupo montó un clúster físico de Apache Spark, conectó nodos, configuró la red&hellip; y entrenó un modelo sobre ese entorno.&rdquo;</p>
+        <div class="foot">
+          <a href="https://lnkd.in/p/gZKjG74D" target="_blank" rel="noopener" data-en="See the post &rarr;">Ver publicación &rarr;</a>
+          <span data-en="557 reactions">557 reacciones</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="side-col">
+      <h2 class="label" data-en="Stack">Stack</h2>
+      <div class="chips">
+        <span class="chip">Apache Spark</span><span class="chip">Docker</span><span class="chip">Linux</span>
+        <span class="chip" data-en="Networking">Redes</span><span class="chip">Python</span><span class="chip">PySpark</span>
+      </div>
+      <h2 class="label" data-en="Role">Rol</h2>
+      <p class="prose" data-en="[Which part was yours: networking, containers, the model, or measurement.]">[Qué parte te tocó a ti: red, contenedores, modelo o medición.]</p>
+      <h2 class="label" data-en="Context">Contexto</h2>
+      <p class="note" data-en="Final course project, done as a single team. The instructor documented the exercise publicly.">Proyecto final de curso, realizado como un solo equipo de grupo. El profesor documentó públicamente el ejercicio.</p>
+    </div>
+  </div>
+
+  <footer>
+    <span>&copy; <span id="year"></span> Abraham Buenrostro Cruces</span>
+    <a href="segmentacion.html" data-en="Next project &rarr;">Siguiente proyecto &rarr;</a>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  const TITLES = { es: 'Clúster físico de Apache Spark — Abraham Buenrostro', en: 'Physical Apache Spark cluster — Abraham Buenrostro' };
+  const langButtons = document.querySelectorAll('.lang-switch button');
+  function applyLang(lang) {
+    document.documentElement.lang = lang;
+    document.title = TITLES[lang];
+    document.querySelectorAll('[data-en]').forEach(el => {
+      if (el.dataset.es === undefined) el.dataset.es = el.innerHTML;
+      el.innerHTML = (lang === 'en') ? el.dataset.en : el.dataset.es;
+    });
+    langButtons.forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+    try { localStorage.setItem('lang', lang); } catch (e) {}
+  }
+  langButtons.forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+  let saved = null;
+  try { saved = localStorage.getItem('lang'); } catch (e) {}
+  const initial = saved || ((navigator.language || '').startsWith('en') ? 'en' : 'es');
+  applyLang(initial);
+  document.getElementById('year').textContent = new Date().getFullYear();
+})();
+</script>
+
+</body>
+</html>

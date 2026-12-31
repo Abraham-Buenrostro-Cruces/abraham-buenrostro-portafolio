@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAG contra un conjunto de datos contrafactual — Abraham Buenrostro</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<meta name="description" content="Pipeline de recuperación aumentada construido para una competencia en vivo, evaluado por un modelo juez en fidelidad y latencia. 3.º lugar en el podio.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg-deep: #06070A; --surface: #0E141B;
+    --text-body: #AEB9C6; --text-soft: #97A3B1; --text-bright: #EEF2F7; --text-dim: #6F7884;
+    --flux-400: #5AA9E6; --flux-300: #86C3EE;
+    --border-subtle: rgba(90, 169, 230, 0.15); --border-neutral: rgba(255, 255, 255, 0.08);
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: var(--font-sans); background: var(--bg-deep); color: var(--text-body); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  .sheet { max-width: 1080px; margin: 0 auto; padding: 1.75rem 1.5rem 5rem; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; }
+  .back { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; color: var(--text-dim); transition: color 0.2s; }
+  .back:hover { color: var(--flux-400); }
+  .lang-switch { display: flex; background: var(--surface); border: 1px solid var(--border-subtle); border-radius: 100px; overflow: hidden; }
+  .lang-switch button { padding: 0.35rem 0.75rem; font-size: 0.7rem; font-family: inherit; font-weight: 500; letter-spacing: 0.08em; border: none; background: transparent; color: var(--text-dim); cursor: pointer; transition: all 0.25s ease; }
+  .lang-switch button:hover { color: var(--text-body); }
+  .lang-switch button.active { color: var(--flux-400); background: rgba(90, 169, 230, 0.12); }
+  .hero { padding-top: 4rem; max-width: 46rem; }
+  .eyebrow { font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--flux-400); margin-bottom: 1.1rem; }
+  h1 { font-size: 2.3rem; line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; color: var(--text-bright); }
+  .dek { margin-top: 1.3rem; font-size: 1.02rem; line-height: 1.65; color: var(--text-body); }
+  .meta { margin-top: 1.4rem; font-size: 0.78rem; color: var(--text-dim); }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8rem; margin-top: 3rem; }
+  .stat { background: var(--surface); border: 1px solid var(--border-neutral); border-radius: 10px; padding: 1.1rem 1rem; }
+  .stat .n { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; color: var(--text-bright); }
+  .stat .n.accent { color: var(--flux-400); }
+  .stat .l { font-size: 0.72rem; color: var(--text-dim); margin-top: 0.4rem; }
+  .layout { display: flex; flex-wrap: wrap; gap: 3rem; margin-top: 3.6rem; }
+  .main-col { flex: 999 1 32rem; min-width: 0; }
+  .side-col { flex: 0 1 16rem; min-width: 0; }
+  h2.label { font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-dim); font-weight: 500; margin-top: 3.4rem; }
+  .layout h2.label:first-child { margin-top: 0; }
+  .prose { margin-top: 0.9rem; font-size: 0.92rem; line-height: 1.7; color: var(--text-body); }
+  .prose + .prose { margin-top: 0.8rem; }
+  .prose strong { font-weight: 600; color: var(--text-bright); }
+  .step { display: flex; gap: 1rem; margin-top: 1.6rem; }
+  .step .n { flex: 0 0 2rem; height: 2rem; border-radius: 999px; border: 1px solid rgba(90, 169, 230, 0.35); color: var(--flux-400); display: flex; align-items: center; justify-content: center; font-size: 0.78rem; }
+  .step .body { min-width: 0; }
+  .step .t { font-size: 0.95rem; font-weight: 500; color: var(--text-bright); }
+  .step .d { margin-top: 0.4rem; font-size: 0.86rem; line-height: 1.65; color: var(--text-soft); }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+  .chip { font-size: 0.72rem; padding: 0.4rem 0.65rem; border-radius: 7px; background: var(--surface); border: 1px solid var(--border-neutral); color: var(--text-body); }
+  .link-row { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1rem; }
+  .link-row a { font-size: 0.82rem; text-decoration: none; padding: 0.7rem 0.85rem; border-radius: 9px; background: var(--surface); border: 1px solid var(--border-neutral); display: flex; justify-content: space-between; color: var(--flux-300); }
+  .link-row a:hover { border-color: rgba(90, 169, 230, 0.35); }
+  .link-row a span { color: var(--text-dim); }
+  .testimonial { margin-top: 1.4rem; border-radius: 12px; background: var(--surface); border: 1px solid var(--border-neutral); padding: 1.5rem; }
+  .testimonial-head { display: flex; gap: 0.9rem; align-items: center; }
+  .avatar { flex: 0 0 2.75rem; height: 2.75rem; border-radius: 999px; background: rgba(90,169,230,.14); color: var(--flux-400); display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 600; }
+  .testimonial .name { font-size: 0.9rem; font-weight: 500; color: var(--text-bright); }
+  .testimonial .role { font-size: 0.75rem; color: var(--text-dim); margin-top: 0.2rem; }
+  .testimonial .quote { margin-top: 1.1rem; font-size: 0.92rem; line-height: 1.65; color: #C3CCD6; }
+  .testimonial .foot { margin-top: 1.1rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; }
+  .testimonial .foot a { color: var(--flux-300); text-decoration: none; }
+  .testimonial .foot span { color: var(--text-dim); }
+  footer { margin-top: 5.5rem; padding-top: 1.6rem; border-top: 1px solid var(--border-neutral); display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-dim); }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--flux-400); }
+  @media (max-width: 680px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } h1 { font-size: 1.8rem; } }
+</style>
+</head>
+<body>
+
+<div class="sheet">
+
+  <div class="topbar">
+    <a href="../index.html" class="back" data-en="&larr; Projects">&larr; Proyectos</a>
+    <div class="lang-switch" id="langSwitch" role="group" aria-label="Idioma / Language">
+      <button data-lang="es" aria-label="Español">ES</button>
+      <button data-lang="en" aria-label="English">EN</button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="eyebrow" data-en="Artificial intelligence &middot; Retrieval-augmented generation">Inteligencia artificial &middot; Recuperación aumentada</div>
+    <h1 data-en="RAG against a counterfactual dataset">RAG contra un conjunto de datos contrafactual</h1>
+    <p class="dek" data-en="A retrieval-augmented system built from scratch for a live competition between teams from two universities, scored on the fly by a judge model on faithfulness and latency.">Sistema de recuperación aumentada construido desde cero para una competencia en vivo entre equipos de dos universidades, evaluado al instante por un modelo juez en fidelidad y en latencia.</p>
+    <div class="meta" data-en="November 2026 &middot; Live competition &middot; Team project">Noviembre 2026 &middot; Competencia en vivo &middot; Proyecto en equipo</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="n accent">3.º</div><div class="l" data-en="place on the podium">lugar en el podio</div></div>
+    <div class="stat"><div class="n">4B</div><div class="l" data-en="open-weight model">modelo de pesos abiertos</div></div>
+    <div class="stat"><div class="n">T4</div><div class="l" data-en="one GPU per team">una sola GPU por equipo</div></div>
+    <div class="stat"><div class="n">Juez</div><div class="l" data-en="live automatic scoring">evaluación automática en vivo</div></div>
+  </div>
+
+  <div class="layout">
+    <div class="main-col">
+
+      <h2 class="label" data-en="The challenge">El reto</h2>
+      <p class="prose" data-en="The corpus was <strong>counterfactual</strong>: text deliberately contrary to what the model learned during training. That turns the exercise into a pure test of faithfulness, because a model that answers from memory fails even if it knows the real-world &ldquo;correct&rdquo; answer. The only way to score points was for the system to rely on the retrieved document and nothing else.">El corpus era <strong>contrafactual</strong>: texto deliberadamente contrario a lo que el modelo aprendió durante su entrenamiento. Eso convierte el ejercicio en una prueba de fidelidad pura, porque un modelo que responde de memoria falla aunque sepa la respuesta &ldquo;correcta&rdquo; del mundo real. La única manera de ganar puntos era que el sistema se apoyara en el documento recuperado y en nada más.</p>
+      <p class="prose" data-en="On top of that, a judge model scored every answer on the spot, on faithfulness and on time, while the competition ran live.">Encima, un modelo juez calificaba cada respuesta al instante, en fidelidad y en tiempo, mientras la competencia transcurría en vivo.</p>
+
+      <h2 class="label" data-en="How we built it">Cómo lo construimos</h2>
+
+      <div class="step"><div class="n">1</div><div class="body">
+        <div class="t" data-en="Corpus chunking">Segmentación del corpus</div>
+        <p class="d" data-en="Splitting documents into fragments, balancing enough context against flooding a small model's window with irrelevant text.">Partición de los documentos en fragmentos, buscando el equilibrio entre dar suficiente contexto y no inundar la ventana de un modelo pequeño con texto irrelevante.</p>
+      </div></div>
+
+      <div class="step"><div class="n">2</div><div class="body">
+        <div class="t" data-en="Dense and hybrid retrieval">Recuperación densa e híbrida</div>
+        <p class="d" data-en="Semantic similarity search combined with lexical search, so as not to lose exact matches a purely vector-based index would miss.">Búsqueda por similitud semántica combinada con búsqueda léxica, para no perder las coincidencias exactas que un índice puramente vectorial deja pasar.</p>
+      </div></div>
+
+      <div class="step"><div class="n">3</div><div class="body">
+        <div class="t" data-en="Reranking the results">Reordenamiento de resultados</div>
+        <p class="d" data-en="A second pass that reorders the retrieved fragments before handing them over, because the order they arrive in context changes which one the model listens to.">Una segunda pasada que reordena los fragmentos recuperados antes de entregarlos, porque el orden en que llegan al contexto cambia a cuál le hace caso el modelo.</p>
+      </div></div>
+
+      <div class="step"><div class="n">4</div><div class="body">
+        <div class="t" data-en="A strict anti-hallucination prompt">Prompt estricto contra la alucinación</div>
+        <p class="d" data-en="Instructions designed to force the model to answer from the retrieved fragment even when it contradicts what it learned in training &mdash; exactly what the counterfactual set was testing.">Instrucciones diseñadas para forzar al modelo a responder desde el fragmento recuperado incluso cuando contradice lo que aprendió en entrenamiento, que es justo lo que el conjunto contrafactual ponía a prueba.</p>
+      </div></div>
+
+      <h2 class="label" data-en="What I learned">Lo que aprendí</h2>
+      <p class="prose" data-en="A counterfactual corpus is the most honest exam there is for a RAG system. With normal data you can't tell whether the model retrieved well or simply remembered; here that ambiguity disappears, because remembering is exactly what makes you fail.">Un corpus contrafactual es el examen más honesto que existe para un sistema RAG. Con datos normales no distingues si el modelo recuperó bien o simplemente se acordó; aquí esa ambigüedad desaparece, porque acordarse es exactamente lo que te hace fallar.</p>
+      <p class="prose" data-en="The generator's quality matters less than it seems: 4 billion parameters are enough if the right fragment reaches the context. All the room for improvement was in retrieval and reranking.">La calidad del generador importa menos de lo que parece: con 4 mil millones de parámetros basta si el fragmento correcto llega al contexto. Todo el margen de mejora estaba en la recuperación y en el reordenamiento.</p>
+      <p class="prose" data-en="Since faithfulness and latency were scored at the same time, every gain in precision had to be paid for in time. It's the same tradeoff that shows up in production, just resolved live and against the clock.">Al calificarse fidelidad y latencia al mismo tiempo, cada mejora de precisión había que pagarla en tiempo. Es el mismo compromiso que aparece en producción, pero resuelto en vivo y contra reloj.</p>
+
+      <h2 class="label" data-en="External reference">Referencia externa</h2>
+      <div class="testimonial">
+        <div class="testimonial-head">
+          <div class="avatar">EF</div>
+          <div>
+            <div class="name">Efraín Ismael Flores Hernández</div>
+            <div class="role" data-en="Course instructor &middot; GCP Professional Data Engineer">Profesor del curso &middot; GCP Professional Data Engineer</div>
+          </div>
+        </div>
+        <p class="quote" data-en="&ldquo;They built RAG from scratch&hellip; with a counterfactual dataset&hellip; measuring real faithfulness and avoiding hallucinations.&rdquo;">&ldquo;Desarrollaron RAG desde cero&hellip; con un dataset contrafactual&hellip; midiendo fidelidad real y evitando alucinaciones.&rdquo;</p>
+        <div class="foot">
+          <a href="https://lnkd.in/p/gGFRcd7j" target="_blank" rel="noopener" data-en="See the post &rarr;">Ver publicación &rarr;</a>
+          <span data-en="98 reactions">98 reacciones</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="side-col">
+      <h2 class="label" data-en="Stack">Stack</h2>
+      <div class="chips">
+        <span class="chip">Python</span><span class="chip">gemma3:4b</span><span class="chip">RAG</span>
+        <span class="chip" data-en="Hybrid retrieval">Recuperación híbrida</span><span class="chip">Reranking</span><span class="chip">GPU T4</span>
+      </div>
+      <h2 class="label" data-en="Role">Rol</h2>
+      <p class="prose" data-en="[Which part of the pipeline you owned within the team.]">[Qué parte te tocó a ti dentro del equipo.]</p>
+      <h2 class="label" data-en="Links">Enlaces</h2>
+      <div class="link-row">
+        <a href="https://example.com" data-en='Repository <span>[LINK]</span>'>Repositorio <span>[ENLACE]</span></a>
+        <a href="https://example.com" data-en='Results <span>[LINK]</span>'>Resultados <span>[ENLACE]</span></a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>&copy; <span id="year"></span> Abraham Buenrostro Cruces</span>
+    <a href="rutaaccesible.html" data-en="Next project &rarr;">Siguiente proyecto &rarr;</a>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  const TITLES = { es: 'RAG contra un conjunto de datos contrafactual — Abraham Buenrostro', en: 'RAG against a counterfactual dataset — Abraham Buenrostro' };
+  const langButtons = document.querySelectorAll('.lang-switch button');
+  function applyLang(lang) {
+    document.documentElement.lang = lang;
+    document.title = TITLES[lang];
+    document.querySelectorAll('[data-en]').forEach(el => {
+      if (el.dataset.es === undefined) el.dataset.es = el.innerHTML;
+      el.innerHTML = (lang === 'en') ? el.dataset.en : el.dataset.es;
+    });
+    langButtons.forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+    try { localStorage.setItem('lang', lang); } catch (e) {}
+  }
+  langButtons.forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+  let saved = null;
+  try { saved = localStorage.getItem('lang'); } catch (e) {}
+  const initial = saved || ((navigator.language || '').startsWith('en') ? 'en' : 'es');
+  applyLang(initial);
+  document.getElementById('year').textContent = new Date().getFullYear();
+})();
+</script>
+
+</body>
+</html>
