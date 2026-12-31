@@ -26,7 +26,6 @@
     --flux-light:     #5AA9E6;
     --flux-bg:        #F3F7FB;
     --flux-border:    #D6E4F2;
-    --ember:          #B8862F;
     --border:         #E8E8E8;
   }
 
@@ -115,7 +114,6 @@
   }
   .contact a { color: var(--text-muted); text-decoration: none; border-bottom: 1px solid var(--border); }
   .contact a:hover { color: var(--flux); border-color: var(--flux-light); }
-  .todo { color: var(--ember); font-style: italic; }
 
   /* ── Secciones ── */
   section { margin-bottom: 2.25rem; }
@@ -236,21 +234,21 @@
       <a href="mailto:buencrus06@gmail.com">buencrus06@gmail.com</a>
       <a href="https://www.linkedin.com/in/abraham-buenrostro-cruces/" target="_blank" rel="noopener">linkedin.com/in/abraham-buenrostro-cruces</a>
       <a href="https://github.com/Abraham-Buenrostro-Cruces" target="_blank" rel="noopener">github.com/Abraham-Buenrostro-Cruces</a>
-      <!-- TODO: teléfono -->
-      <span class="todo" data-en="phone pending">teléfono pendiente</span>
+      <span>+52 55 7850 0770</span>
     </div>
   </header>
 
   <!-- ══ Perfil ══ -->
   <section>
     <h2 data-en="Profile">Perfil</h2>
-    <p class="summary" data-en="Data engineer with a background in applied mathematics and hands-on experience building production pipelines on AWS: extraction from Oracle and JDE, processing in Glue, medallion layers in S3 and analytical modeling in Redshift. Previously a backend developer in Java/Spring Boot with test automation experience, plus several years teaching mathematics &mdash; which shows in how I document and explain what I build. Focused on the financial sector, fraud detection and customer analytics.">
-      Ingeniero de datos con formación en matemáticas aplicadas y experiencia construyendo
-      pipelines productivos en AWS: extracción desde Oracle y JDE, procesamiento en Glue,
-      capas medallion en S3 y modelado analítico en Redshift. Antecedente en desarrollo
-      backend con Java/Spring Boot y automatización de pruebas, más varios años de docencia
-      en matemáticas &mdash; lo que se traduce en documentar y explicar lo que construyo.
-      Enfocado en el sector financiero y en problemas de antifraude y analítica de clientes.
+    <p class="summary" data-en="Data Engineer with a background in Applied Mathematics and Computer Science. I design, build and operate end-to-end data pipelines on AWS: ingestion from Oracle and ERP (JD Edwards) sources, transformation with AWS Glue and PySpark, medallion architecture on S3, and analytical modeling in Amazon Redshift. Hands-on experience with fraud-detection and sales reporting pipelines, graph-based customer identity resolution, and operational dashboarding in Looker. Additional background in backend development with Java/Spring Boot, test automation, and several years teaching mathematics.">
+      Ingeniero de datos con formación en matemáticas aplicadas y ciencias de la computación.
+      Diseño, construyo y opero pipelines de datos end-to-end en AWS: ingesta desde Oracle y
+      ERP (JD Edwards), transformación con AWS Glue y PySpark, arquitectura medallion en S3 y
+      modelado analítico en Amazon Redshift. Experiencia práctica en pipelines de antifraude y
+      reportería de ventas, resolución de identidad de cliente basada en grafos, y tableros
+      operativos en Looker. Antecedente adicional en desarrollo backend con Java/Spring Boot,
+      automatización de pruebas, y varios años de docencia en matemáticas.
     </p>
   </section>
 
@@ -261,58 +259,55 @@
     <div class="entry">
       <div class="entry-head">
         <div>
-          <div class="entry-title" data-en="Data Analyst <span style='font-weight:400;color:var(--text-muted)'>(data engineering responsibilities)</span>">Analista de Datos <span style="font-weight:400;color:var(--text-muted)">(funciones de ingeniería de datos)</span></div>
-          <!-- TODO: nombre de la empresa -->
-          <div class="entry-org" data-en="<span class='todo'>Company name</span> · Mexico City"><span class="todo">Nombre de la empresa</span> · Ciudad de México</div>
+          <div class="entry-title" data-en="Data Engineer">Ingeniero de Datos</div>
+          <div class="entry-org" data-en="Mobility ADO · Mexico City (direct hire)">Mobility ADO · Ciudad de México (contratación directa)</div>
         </div>
-        <!-- TODO: fecha de inicio real -->
-        <div class="entry-date" data-en="<span class='todo'>month year</span> – present"><span class="todo">mes año</span> – actual</div>
+        <div class="entry-date" data-en="Nov 2026 – present">nov 2026 – actual</div>
       </div>
       <ul class="bullets">
-        <li data-en="Design and operation of <strong>MoneRepo</strong>, a fraud-detection and sales-ledger pipeline: Oracle RDS and PostgreSQL/JDE &rarr; AWS Glue &rarr; medallion layers in S3 &rarr; Redshift &rarr; output tables and write-back to Oracle RDS.">Diseño y operación de <strong>MoneRepo</strong>, pipeline de antifraude y sábana de ventas:
-            Oracle RDS y PostgreSQL/JDE &rarr; AWS Glue &rarr; capas medallion en S3 &rarr; Redshift &rarr;
-            tablas de salida y retorno a Oracle RDS.</li>
-        <li data-en="Built a <strong>Customer Data Platform</strong> natively in Redshift: graph-based identity resolution, customer analytics views and marketing campaign measurement.">Construcción de una <strong>Customer Data Platform</strong> nativa en Redshift:
-            resolución de identidad basada en grafos, vistas de analítica de cliente y
-            medición de campañas de marketing.</li>
-        <li data-en="Bulk <strong>Oracle &rarr; CSV &rarr; Parquet</strong> extraction pipeline with multiple concurrent connections and PyArrow conversion.">Pipeline de extracción masiva <strong>Oracle &rarr; CSV &rarr; Parquet</strong> con
-            múltiples conexiones concurrentes y conversión con PyArrow.</li>
-        <li data-en="Operational sales dashboards in <strong>Looker (LookML)</strong>, from source modeling to the visualization delivered to the business.">Tableros de ventas a nivel operación en <strong>Looker (LookML)</strong>, desde el modelado
-            de la fuente hasta la visualización entregada al negocio.</li>
-        <li data-en="Orchestration and automation with Lambda, Redshift Data API and EventBridge Scheduler; architecture documentation in draw.io.">Orquestación y automatización con Lambda, Redshift Data API y EventBridge Scheduler;
-            documentación de arquitectura en draw.io.</li>
+        <li data-en="Direct hire by Mobility ADO after working on-site as a consultant since Feb 2026; continue operating and evolving the same pipelines, CDP and dashboards built during that period.">Contratación directa por Mobility ADO tras trabajar en sitio como consultor desde
+            feb 2026; continúo operando y evolucionando los mismos pipelines, el CDP y los
+            tableros construidos en ese periodo.</li>
       </ul>
     </div>
 
     <div class="entry">
       <div class="entry-head">
         <div>
-          <div class="entry-title" data-en="Backend Developer">Desarrollador Backend</div>
-          <!-- TODO: nombre de la consultora -->
-          <div class="entry-org" data-en="<span class='todo'>Consulting firm name</span>"><span class="todo">Nombre de la consultora</span></div>
+          <div class="entry-title" data-en="Data Analyst <span style='font-weight:400;color:var(--text-muted)'>(consultant, on-site at Mobility ADO)</span>">Analista de Datos <span style="font-weight:400;color:var(--text-muted)">(consultor, en sitio en Mobility ADO)</span></div>
+          <div class="entry-org">Saif</div>
+        </div>
+        <div class="entry-date" data-en="Feb 2026 – Nov 2026">feb 2026 – nov 2026</div>
+      </div>
+      <ul class="bullets">
+        <li data-en="Designed and built an end-to-end sales-reporting and fraud-detection pipeline: Oracle RDS and PostgreSQL/JDE &rarr; AWS Glue (PySpark) &rarr; medallion architecture in S3 &rarr; Redshift. Processes 40 million records on a daily schedule; orchestration with Lambda, Redshift Data API and EventBridge Scheduler.">Diseño y construcción de un pipeline end-to-end de reportería de ventas y
+            antifraude: Oracle RDS y PostgreSQL/JDE &rarr; AWS Glue (PySpark) &rarr; arquitectura
+            medallion en S3 &rarr; Redshift. Procesa 40 millones de registros en un corrido
+            diario; orquestación con Lambda, Redshift Data API y EventBridge Scheduler.</li>
+        <li data-en="Built a Customer Data Platform natively in Redshift with graph-based identity resolution, unifying 12 sources into a single customer view that now powers marketing campaign operations.">Construcción de una Customer Data Platform nativa en Redshift con resolución de
+            identidad basada en grafos, unificando 12 fuentes en una sola vista de cliente
+            que hoy opera las campañas de marketing.</li>
+        <li data-en="Multi-connection Oracle &rarr; Parquet extraction process with PyArrow.">Proceso de extracción Oracle &rarr; Parquet con múltiples conexiones y PyArrow.</li>
+        <li data-en="Built the operational sales dashboard in Looker (LookML).">Construcción del tablero operativo de ventas en Looker (LookML).</li>
+        <li data-en="Led the pipeline migration to the QA environment and designed the reconciliation processes that validate data integrity between source and target.">Lideré la migración del pipeline al ambiente de QA y diseñé los procesos de
+            conciliación que validan la integridad entre origen y destino.</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="entry-head">
+        <div>
+          <div class="entry-title" data-en="Backend Developer &amp; QA Automation">Desarrollador Backend y Automatización QA</div>
+          <div class="entry-org">Badak</div>
         </div>
         <div class="entry-date" data-en="Aug 2025 – Feb 2026">ago 2025 – feb 2026</div>
       </div>
       <ul class="bullets">
-        <li data-en="Service development in <strong>Java / Spring Boot</strong>.">Desarrollo de servicios en <strong>Java / Spring Boot</strong>.</li>
-        <li data-en="Test automation with <strong>Selenium, Serenity BDD and Gherkin</strong>.">Automatización de pruebas con <strong>Selenium, Serenity BDD y Gherkin</strong>.</li>
-      </ul>
-    </div>
-
-    <div class="entry">
-      <div class="entry-head">
-        <div>
-          <div class="entry-title" data-en="Mathematics Lecturer">Profesor de Matemáticas</div>
-          <div class="entry-org" data-en="UNAM · UNICEP · secondary and high-school level">UNAM · UNICEP · nivel secundaria y media superior</div>
-        </div>
-        <!-- TODO: rango de años -->
-        <div class="entry-date" data-en="<span class='todo'>years</span>"><span class="todo">años</span></div>
-      </div>
-      <ul class="bullets">
-        <li data-en="Taught mathematics at university and high-school level; currently adjunct professor.">Impartición de cursos de matemáticas a nivel superior y medio superior; actualmente
-            profesor adjunto.</li>
-        <li data-en="Designed teaching material and assessments &mdash; the root of how I document technical projects.">Diseño de material didáctico y evaluación &mdash; base de mi forma de documentar
-            proyectos técnicos.</li>
+        <li data-en="Developed backend services and REST APIs in Java with Spring Boot, within cross-functional delivery teams.">Desarrollo de servicios backend y APIs REST en Java con Spring Boot, dentro de
+            equipos de entrega multidisciplinarios.</li>
+        <li data-en="Built automated regression suites with Selenium, Serenity BDD and Gherkin, reducing manual testing effort and formalizing acceptance criteria with functional teams.">Construcción de suites de regresión automatizadas con Selenium, Serenity BDD y
+            Gherkin, reduciendo el esfuerzo de pruebas manuales y formalizando criterios de
+            aceptación con los equipos funcionales.</li>
       </ul>
     </div>
   </section>
@@ -323,31 +318,19 @@
     <div class="cards">
 
       <div class="card">
-        <h3>MoneRepo</h3>
-        <p data-en="Production fraud-detection and sales-ledger pipeline, with source-to-output reconciliation.">Pipeline de antifraude y sábana de ventas en producción, con conciliación
-           entre origen y salida.</p>
-        <div class="stack">Oracle · JDE · Glue · S3 · Redshift</div>
+        <h3 data-en="Spark Cluster">Clúster de Spark</h3>
+        <p data-en="Physical Apache Spark cluster at FES Acatlán (UNAM): networking, Linux nodes and Docker, with a Machine Learning model trained on it using parallel processing. Benchmarked against cloud services for scalability and performance.">Clúster físico de Apache Spark en la FES Acatlán (UNAM): configuración de red,
+           nodos Linux y Docker, con un modelo de Machine Learning entrenado sobre él usando
+           procesamiento paralelo. Comparado contra servicios en la nube en escalabilidad
+           y desempeño.</p>
+        <div class="stack">Spark · Docker · Linux</div>
       </div>
 
       <div class="card">
-        <h3 data-en="CDP in Redshift">CDP en Redshift</h3>
-        <p data-en="Unified customer built on graph-based identity resolution, plus analytics and campaign views.">Cliente unificado por resolución de identidad con grafos, más vistas de
-           analítica y campañas.</p>
-        <div class="stack" data-en="Redshift · SQL · graphs">Redshift · SQL · grafos</div>
-      </div>
-
-      <div class="card">
-        <h3 data-en="Credit scoring &amp; fraud">Credit scoring y antifraude</h3>
-        <p data-en="Logistic models using WoE/IV methodology and PDO scorecards on credit-default and transactional-fraud datasets.">Modelos logísticos con metodología WoE/IV y scorecards PDO sobre datasets de
-           default y fraude transaccional.</p>
-        <div class="stack">Python · scikit-learn · WoE/IV</div>
-      </div>
-
-      <div class="card">
-        <h3 data-en="Ecobici analytics">Analítica de Ecobici</h3>
-        <p data-en="EDA, time-window feature engineering and geospatial visualization of Mexico City's bikeshare system.">EDA, ingeniería de variables con ventanas de tiempo y visualización
-           geoespacial del sistema de bicicletas de CDMX.</p>
-        <div class="stack">pandas · Folium</div>
+        <h3 data-en="Automated EDA Tool">Herramienta de EDA Automatizada</h3>
+        <p data-en="Python tool for Exploratory Data Analysis, automating summary statistics and visualization to surface patterns and outliers.">Herramienta en Python para Análisis Exploratorio de Datos, que automatiza
+           estadísticas resumen y visualización para detectar patrones y valores atípicos.</p>
+        <div class="stack">Python · Pandas · Matplotlib</div>
       </div>
 
     </div>
@@ -374,11 +357,20 @@
     <div class="entry">
       <div class="entry-head">
         <div>
-          <!-- TODO: título exacto e institución -->
-          <div class="entry-title" data-en="B.Sc. in Applied Mathematics <span class='todo'>(confirm degree)</span>">Licenciatura en Matemáticas Aplicadas <span class="todo">(confirmar título)</span></div>
-          <div class="entry-org" data-en="<span class='todo'>Institution</span>"><span class="todo">Institución</span></div>
+          <div class="entry-title" data-en="B.Sc. in Applied Mathematics and Computer Science">Licenciatura en Matemáticas Aplicadas y Computación</div>
+          <div class="entry-org">UNAM — FES Acatlán</div>
         </div>
-        <div class="entry-date" data-en="<span class='todo'>years</span>"><span class="todo">años</span></div>
+        <div class="entry-date" data-en="2020 – 2025">2020 – 2025</div>
+      </div>
+    </div>
+
+    <div class="entry">
+      <div class="entry-head">
+        <div>
+          <div class="entry-title" data-en="3rd Generation — Leaders in University Movement">3.ª Generación — Líderes en Movimiento Universitario</div>
+          <div class="entry-org" data-en="Mexican Business Council (CMN) &amp; El Colegio de México">Consejo Mexicano de Negocios (CMN) y El Colegio de México</div>
+        </div>
+        <div class="entry-date">2023</div>
       </div>
     </div>
 
@@ -391,6 +383,18 @@
         <div class="entry-date" data-en="ongoing">en curso</div>
       </div>
     </div>
+  </section>
+
+  <!-- ══ Certificaciones ══ -->
+  <section>
+    <h2 data-en="Certifications">Certificaciones</h2>
+    <ul class="bullets">
+      <li data-en="<strong>Data Analytics Professional Certificate</strong> — Google"><strong>Data Analytics Professional Certificate</strong> — Google</li>
+      <li data-en="<strong>Database Foundations</strong> — Oracle"><strong>Fundamentos de Bases de Datos</strong> — Oracle</li>
+      <li data-en="<strong>Algorithm Development Expert</strong> — Edutin Academy"><strong>Experto en Desarrollo de Algoritmos</strong> — Edutin Academy</li>
+      <li data-en="<strong>Enterprise Design Thinking</strong> — IBM"><strong>Design Thinking Empresarial</strong> — IBM</li>
+      <li data-en="<strong>Hackathon 2023</strong> — FES Acatlán iOS Lab, participant"><strong>Hackathon 2023</strong> — FES Acatlán iOS Lab, participante</li>
+    </ul>
   </section>
 
   <!-- ══ Habilidades ══ -->
@@ -446,12 +450,18 @@
         <span class="chip">Git</span>
       </div>
     </div>
+
+    <div class="skill-group">
+      <strong data-en="Languages">Idiomas</strong>
+      <div class="chips">
+        <span class="chip" data-en="Spanish (native)">Español (nativo)</span>
+        <span class="chip" data-en="English (B2)">Inglés (B2)</span>
+        <span class="chip" data-en="French (DELF A2)">Francés (DELF A2)</span>
+      </div>
+    </div>
   </section>
 
-  <footer data-en="Last updated: <span id='updated'></span> · Fields <span class='todo'>in amber italics</span> are still to be completed.">
-    Última actualización: <span id="updated"></span> ·
-    Los campos <span class="todo">en ámbar cursivo</span> son los que faltan por completar.
-  </footer>
+  <footer>© <span id="year"></span> Abraham Buenrostro Cruces</footer>
 
 </div>
 
@@ -469,17 +479,6 @@
 
   const langButtons = document.querySelectorAll('.lang-switch button');
 
-  function renderDate(lang) {
-    // El footer se reescribe al cambiar de idioma, así que la fecha
-    // hay que volver a pintarla DESPUÉS del intercambio.
-    const el = document.getElementById('updated');
-    if (!el) return;
-    el.textContent = new Date().toLocaleDateString(
-      lang === 'en' ? 'en-US' : 'es-MX',
-      { year: 'numeric', month: 'long' }
-    );
-  }
-
   function applyLang(lang) {
     document.documentElement.lang = lang;
     document.title = TITLES[lang];
@@ -490,7 +489,6 @@
     });
 
     langButtons.forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
-    renderDate(lang);
 
     try { localStorage.setItem('lang', lang); } catch (e) {}
   }
@@ -503,6 +501,8 @@
   try { saved = localStorage.getItem('lang'); } catch (e) {}
   const initial = saved || ((navigator.language || '').startsWith('en') ? 'en' : 'es');
   applyLang(initial);
+
+  document.getElementById('year').textContent = new Date().getFullYear();
 })();
 </script>
 
